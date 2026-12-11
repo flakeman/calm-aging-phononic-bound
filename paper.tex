@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\title{Calm Aging Phononic Bound: A Conditional Energy Estimate and Its Formalization Status}
+\author{Vladimir Kulanov}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish an energy bound for a damped, time-dependent harmonic mode used as a minimal model of an aging phononic system. If the mode frequency is positive and its relative rate of change is at most $\varepsilon$, while damping remains nonnegative, then its instantaneous energy is at most its initial energy multiplied by $e^{2\varepsilon t}$. The result controls amplification without asserting decay. The supplied \texttt{Proof.lean} contains only a request for missing Lean code, so no Lean theorem or machine-checked proof is claimed here. We distinguish the proved mathematical statement from a proposed Lean~4 formalization and state the conditions required to verify it.
+\end{abstract}
+
+\section{Introduction \& Motivation}
+Phonon models describe small oscillations about equilibrium in crystalline materials; a normal mode reduces, under suitable linear assumptions, to an oscillator \cite{bornhuang}. Slowly changing material parameters can be represented by a time-dependent mode frequency. This paper uses \emph{calm aging} to mean that the frequency's relative drift is bounded, rather than to denote a particular microscopic aging mechanism. The resulting estimate asks a narrow question: how much can parameter drift increase a mode's instantaneous energy when damping does not inject energy? It does not establish a bound for an arbitrary lattice or an experimentally measured aging process.
+
+\section{Mathematical Model \& Definitions}
+Fix a finite observation interval $[0,T]$, with $T>0$. Let $\omega\in C^1([0,T])$ satisfy $\omega(t)>0$, let $\gamma\in C([0,T])$ satisfy $\gamma(t)\geq 0$, and let $x\in C^2([0,T])$ solve
+$$
+ x''(t)+2\gamma(t)x'(t)+\omega(t)^2x(t)=0.
+$$
+All quantities are real-valued. The instantaneous mode energy is
+$$
+ E(t)=\frac12 x'(t)^2+\frac12\omega(t)^2x(t)^2.
+$$
+For a constant $\varepsilon\geq 0$, the calm-aging condition is
+$$
+ \left|\frac{\omega'(t)}{\omega(t)}\right|\leq\varepsilon
+ \qquad\text{for every }t\in[0,T].
+$$
+Positivity of $\omega$ makes this condition well-defined. The energy includes the instantaneous stiffness; it is not a conserved mechanical energy when $\omega$ varies.
+
+\section{Main Theorem \& Proof Sketch}
+\begin{theorem}[Calm aging phononic bound]
+Under the assumptions above, for every $t\in[0,T]$,
+$$
+ 0\leq E(t)\leq E(0)e^{2\varepsilon t}.
+$$
+In particular, when $\varepsilon=0$, the energy is nonincreasing.
+\end{theorem}
+\begin{proof}
+Differentiating $E$ and substituting the equation of motion gives the exact balance
+$$
+ E'(t)=-2\gamma(t)x'(t)^2
+       +\omega(t)\omega'(t)x(t)^2.
+$$
+The first term is nonpositive. Since $\omega(t)>0$ and $|\omega'(t)/\omega(t)|\leq\varepsilon$,
+$$
+ \omega(t)\omega'(t)x(t)^2
+ \leq\varepsilon\omega(t)^2x(t)^2
+ \leq 2\varepsilon E(t).
+$$
+Thus $E'(t)\leq2\varepsilon E(t)$. Equivalently, the derivative of $e^{-2\varepsilon t}E(t)$ is nonpositive. Integrating from $0$ to $t$ proves the upper bound; nonnegativity follows directly from the definition of $E$.
+\end{proof}
+
+\section{Formalization Architecture in Lean 4}
+The mathematical proof suggests a Lean~4 development over real-valued functions on an interval. A formal statement would specify differentiability of $\omega$ and $x$, continuity and nonnegativity of $\gamma$, positivity of $\omega$, the differential equation, and the drift bound. Supporting lemmas would establish the derivative of $E$, rewrite it using the differential equation, prove the differential inequality, and apply a suitable comparison or monotonicity theorem to $t\mapsto e^{-2\varepsilon t}E(t)$.
+
+This is an architecture, not a description of an existing formalization. The supplied \texttt{Proof.lean} consists solely of a comment stating that the actual file contents, including a theorem statement, were not provided. Consequently, there is no known Lean declaration, namespace, dependency set, or checked correspondence between a Lean theorem and the theorem above. Lean~4 provides the language in which such a proof could be constructed \cite{lean4}, but the mathematical argument alone is not a kernel check.
+
+\section{Examples \& Limitations}
+For constant $\omega(t)=\omega_0>0$ and any nonnegative continuous damping $\gamma$, one may take $\varepsilon=0$; the exact balance yields $E'(t)=-2\gamma(t)x'(t)^2\leq0$. For $\omega(t)=\omega_0e^{at}$ with $a\in\mathbb{R}$, the calm-aging condition holds with $\varepsilon=|a|$, and the theorem bounds the energy by $E(0)e^{2|a|t}$ regardless of the nonnegative damping profile.
+
+The bound does not imply exponential decay, even when $\gamma$ is positive: the present proof discards damping in obtaining a uniform upper bound. It also does not control energy uniformly for arbitrarily long times when $\varepsilon>0$. Coupled modes, nonlinear response, stochastic disorder, and microscopic phonon scattering are outside this single-mode model. Applying the result to a lattice requires an independently justified reduction to modes satisfying its hypotheses.
+
+\section{Verification \& Reproducibility}
+The provided \texttt{Proof.lean} has no theorem statement or executable proof. Therefore neither a successful \texttt{lake build} nor a zero-\texttt{sorry} formalization can be reported. To reproduce a future machine check, supply the complete \texttt{Proof.lean}, the Lean and Mathlib versions, and the Lake project files; then run \texttt{lake build} in that project and inspect the compiled proof for \texttt{sorry} and any additional untrusted axioms. A zero-\texttt{sorry} text search alone would not establish that the intended theorem was stated or proved. The mathematical proof in this paper is self-contained but has not been verified by Lean.
+
+\begin{thebibliography}{9}
+\bibitem{bornhuang} M. Born and K. Huang, \emph{Dynamical Theory of Crystal Lattices}, Oxford University Press, 1954.
+\bibitem{evans} L. C. Evans, \emph{Partial Differential Equations}, 2nd ed., American Mathematical Society, 2010.
+\bibitem{lean4} L. de Moura and S. Ullrich, ``The Lean 4 Theorem Prover and Programming Language,'' in \emph{Automated Deduction--CADE 28}, Lecture Notes in Computer Science, vol. 12699, Springer, 2021, pp. 625--635.
+\end{thebibliography}
+
+\end{document}
